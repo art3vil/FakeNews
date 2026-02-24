@@ -7,7 +7,7 @@ from sklearn.metrics import accuracy_score
 from sklearn.metrics import confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
-
+from wordcloud import WordCloud
 df = pd.read_csv('fake_news.csv')
 
 X = df['text']
@@ -44,3 +44,33 @@ plt.xlabel('Predicted')
 plt.ylabel("Actual")
 plt.title("Confusion matrix")
 plt.show()
+
+pred_count = pd.Series(y_pred).value_counts()
+
+plt.figure(figsize=(12,6))
+pred_count.plot(kind='bar', color=['green','red'])
+plt.title('Количество предсказаннных новостей')
+plt.xlabel('Класс')
+plt.ylabel('Количество')
+plt.xticks(rotation=0)
+plt.show()
+
+real_text = " ".join(X_train[y_train=='REAL'])
+fake_text = " ".join(X_train[y_train== 'FAKE'])
+
+wordcloud_real=WordCloud(width=600,height=600,background_color='white').generate(real_text)
+wordcloud_fake= WordCloud(width=600,height=600,background_color='white').generate(fake_text)
+
+plt.figure(figsize=(12,6))
+plt.subplot(1,2,1)
+plt.imshow(wordcloud_real,interpolation='bilinear')
+plt.axis('off')
+plt.title('Слово в Real новостях')
+
+plt.subplot(1,2,2)
+plt.imshow(wordcloud_fake, interpolation='bilinear')
+plt.axis('off')
+plt.title("Слова в FAKE новостях")
+
+plt.show()
+
