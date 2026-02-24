@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 from sklearn.model_selection import train_test_split
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import PassiveAggressiveClassifier
@@ -8,6 +7,8 @@ from sklearn.metrics import confusion_matrix
 import matplotlib.pyplot as plt
 import seaborn as sns
 from wordcloud import WordCloud
+import joblib
+
 df = pd.read_csv('fake_news.csv')
 
 X = df['text']
@@ -30,14 +31,17 @@ X_test_tfidf = tfidf.transform(X_test)
 
 pac = PassiveAggressiveClassifier(max_iter=50)
 
-pac.fit(X_train_tfidf,y_train)
+pac.fit(X_train_tfidf, y_train)
 
 y_pred = pac.predict(X_test_tfidf)
 
-score = accuracy_score(y_test,y_pred)
+score = accuracy_score(y_test, y_pred)
 print("Accuracy:", round(score*100, 2), '%')
 
-cm = confusion_matrix(y_test,y_pred, labels=["REAL", "FAKE"])
+joblib.dump(pac, 'pac_model.pkl')
+joblib.dump(tfidf, 'tfidf_vectorizer.pkl')
+
+cm = confusion_matrix(y_test, y_pred, labels=["REAL", "FAKE"])
 plt.figure(figsize=(6, 4))
 sns.heatmap(cm, annot=True, fmt='d', cmap="Blues", xticklabels=["REAL", "FAKE"], yticklabels=["REAL", "FAKE"])
 plt.xlabel('Predicted')
@@ -47,30 +51,27 @@ plt.show()
 
 pred_count = pd.Series(y_pred).value_counts()
 
-plt.figure(figsize=(12,6))
-pred_count.plot(kind='bar', color=['green','red'])
+plt.figure(figsize=(12, 6))
+pred_count.plot(kind='bar', color=['green', 'red'])
 plt.title('Количество предсказаннных новостей')
 plt.xlabel('Класс')
 plt.ylabel('Количество')
 plt.xticks(rotation=0)
 plt.show()
 
-real_text = " ".join(X_train[y_train=='REAL'])
-fake_text = " ".join(X_train[y_train== 'FAKE'])
+real_text = " ".join(X_train[y_train == 'REAL'])
+fake_text = " ".join(X_train[y_train == 'FAKE'])
 
-wordcloud_real=WordCloud(width=600,height=600,background_color='white').generate(real_text)
-wordcloud_fake= WordCloud(width=600,height=600,background_color='white').generate(fake_text)
+wordcloud_real = WordCloud(width=900, height=900, background_color='white').generate(real_text)
+wordcloud_fake = WordCloud(width=900, height=900, background_color='white').generate(fake_text)
 
-plt.figure(figsize=(12,6))
-plt.subplot(1,2,1)
-plt.imshow(wordcloud_real,interpolation='bilinear')
+plt.figure(figsize=(12, 6))
+plt.subplot(1, 2, 1)
+plt.imshow(wordcloud_real, interpolation='bilinear')
 plt.axis('off')
 plt.title('Слово в Real новостях')
-
-plt.subplot(1,2,2)
+plt.subplot(1, 2, 2)
 plt.imshow(wordcloud_fake, interpolation='bilinear')
 plt.axis('off')
 plt.title("Слова в FAKE новостях")
-
 plt.show()
-
